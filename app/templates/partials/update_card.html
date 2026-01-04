@@ -1,0 +1,47 @@
+<div class="card bg-base-100 shadow-md hover:shadow-lg transition-shadow {{ 'opacity-60' if update.is_read else '' }} fade-in"
+     id="update-{{ update.id }}">
+    <div class="card-body">
+        <div class="flex justify-between items-start gap-4">
+            <div class="flex-1 min-w-0">
+                <h2 class="card-title text-lg">
+                    <a href="{{ update.url }}" target="_blank" rel="noopener noreferrer"
+                       class="link link-hover hover:text-primary truncate">
+                        {{ update.title }}
+                    </a>
+                    {% if not update.is_read %}
+                    <span class="badge badge-primary badge-sm">New</span>
+                    {% endif %}
+                </h2>
+                <div class="flex items-center gap-2 text-sm text-gray-500 mt-1">
+                    <span class="badge badge-ghost badge-sm">{{ update.source.name }}</span>
+                    <span>|</span>
+                    <time datetime="{{ update.fetched_at.isoformat() }}">
+                        {{ update.fetched_at.strftime('%b %d, %Y at %H:%M') }}
+                    </time>
+                </div>
+            </div>
+            <div class="flex gap-2 flex-shrink-0">
+                {% if not update.is_read %}
+                <button class="btn btn-sm btn-ghost"
+                        hx-patch="/api/updates/{{ update.id }}/read"
+                        hx-target="#update-{{ update.id }}"
+                        hx-swap="outerHTML"
+                        title="Mark as read">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                </button>
+                {% endif %}
+                <a href="{{ update.url }}" target="_blank" rel="noopener noreferrer"
+                   class="btn btn-sm btn-ghost" title="Open link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+        {% if update.summary %}
+        <p class="text-gray-600 mt-2 line-clamp-3">{{ update.summary }}</p>
+        {% endif %}
+    </div>
+</div>

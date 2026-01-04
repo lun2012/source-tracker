@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Updates - Source Tracker{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header with stats -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-3xl font-bold">Recent Updates</h1>
+            <p class="text-gray-500">Stay up to date with your tracked sources</p>
+        </div>
+        <div class="stats shadow">
+            <div class="stat">
+                <div class="stat-title">Unread</div>
+                <div class="stat-value text-primary">{{ stats.unread }}</div>
+            </div>
+            <div class="stat">
+                <div class="stat-title">Total</div>
+                <div class="stat-value text-secondary">{{ stats.total }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-wrap gap-4 items-center bg-base-100 p-4 rounded-lg shadow">
+        <form action="/" method="get" class="flex gap-4 items-center flex-wrap">
+            <select name="source_id" class="select select-bordered" onchange="this.form.submit()">
+                <option value="">All Sources</option>
+                {% for source in sources %}
+                <option value="{{ source.id }}" {% if selected_source_id and selected_source_id == source.id %}selected{% endif %}>
+                    {{ source.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <button class="btn btn-outline btn-secondary"
+                hx-patch="/api/updates/mark-all-read"
+                hx-swap="none"
+                hx-on::after-request="window.location.reload()"
+                data-success-message="All updates marked as read">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            Mark All Read
+        </button>
+    </div>
+
+    <!-- Updates list -->
+    <div id="updates-list" class="space-y-4">
+        {% if updates %}
+            {% for update in updates %}
+            {% include "partials/update_card.html" %}
+            {% endfor %}
+        {% else %}
+            <div class="card bg-base-100 shadow">
+                <div class="card-body text-center py-12">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                    </svg>
+                    <h3 class="text-xl font-semibold text-gray-500">No updates yet</h3>
+                    <p class="text-gray-400">Add some sources to start tracking updates</p>
+                    <a href="/sources/new" class="btn btn-primary mt-4">Add Source</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

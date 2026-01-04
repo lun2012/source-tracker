@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if is_edit else 'Add' }} Source - Source Tracker{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="card bg-base-100 shadow-lg">
+        <div class="card-body">
+            <h2 class="card-title text-2xl mb-4">
+                {{ 'Edit Source' if is_edit else 'Add New Source' }}
+            </h2>
+
+            <form id="source-form" class="space-y-4">
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Name *</span>
+                    </label>
+                    <input type="text" name="name"
+                           value="{{ source.name if source else '' }}"
+                           placeholder="My Favorite Blog"
+                           class="input input-bordered w-full" required>
+                </div>
+
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">URL *</span>
+                    </label>
+                    <input type="url" name="url"
+                           value="{{ source.url if source else '' }}"
+                           placeholder="https://example.com/feed.xml"
+                           class="input input-bordered w-full" required>
+                </div>
+
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Source Type *</span>
+                    </label>
+                    <select name="source_type" class="select select-bordered w-full" required>
+                        <option value="rss" {{ 'selected' if source and source.source_type.value == 'rss' else '' }}>RSS Feed</option>
+                        <option value="website" {{ 'selected' if source and source.source_type.value == 'website' else '' }}>Website</option>
+                        <option value="blog" {{ 'selected' if source and source.source_type.value == 'blog' else '' }}>Blog</option>
+                        <option value="person" {{ 'selected' if source and source.source_type.value == 'person' else '' }}>Person (Personal Site)</option>
+                    </select>
+                    <label class="label">
+                        <span class="label-text-alt text-gray-500">RSS feeds work best. For websites, we'll extract the main content.</span>
+                    </label>
+                </div>
+
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Description</span>
+                    </label>
+                    <textarea name="description"
+                              placeholder="A brief description of this source..."
+                              class="textarea textarea-bordered w-full" rows="2">{{ source.description if source and source.description else '' }}</textarea>
+                </div>
+
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Check Interval (hours)</span>
+                    </label>
+                    <input type="number" name="check_interval_hours"
+                           value="{{ source.check_interval_hours if source else 24 }}"
+                           min="1" max="168"
+                           class="input input-bordered w-full">
+                    <label class="label">
+                        <span class="label-text-alt text-gray-500">How often to check for updates (1-168 hours)</span>
+                    </label>
+                </div>
+
+                {% if is_edit %}
+                <div class="form-control">
+                    <label class="label cursor-pointer justify-start gap-4">
+                        <input type="checkbox" name="is_active"
+                               class="checkbox checkbox-primary"
+                               {{ 'checked' if source.is_active else '' }}>
+                        <span class="label-text font-semibold">Active</span>
+                    </label>
+                    <label class="label">
+                        <span class="label-text-alt text-gray-500">Inactive sources won't be checked for updates</span>
+                    </label>
+                </div>
+                {% endif %}
+
+                <div class="flex gap-4 mt-6">
+                    <button type="submit" class="btn btn-primary flex-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        {{ 'Update' if is_edit else 'Create' }} Source
+                    </button>
+                    <a href="/sources" class="btn btn-ghost">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('source-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+
+    const data = {
+        name: formData.get('name'),
+        url: formData.get('url'),
+        source_type: formData.get('source_type'),
+        description: formData.get('description') || null,
+        check_interval_hours: parseInt(formData.get('check_interval_hours')) || 24,
+        config: {}
+    };
+
+    {% if is_edit %}
+    data.is_active = formData.get('is_active') === 'on';
+    {% endif %}
+
+    const url = '{{ "/api/sources/" + (source.id | string) if is_edit else "/api/sources" }}';
+    const method = '{{ "PUT" if is_edit else "POST" }}';
+
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+        if (response.ok) {
+            window.location.href = '/sources';
+        } else {
+            const error = await response.json();
+            alert('Error: ' + (error.detail || 'Failed to save source'));
+        }
+    } catch (err) {
+        alert('Error: ' + err.message);
+    }
+});
+</script>
+{% endblock %}
