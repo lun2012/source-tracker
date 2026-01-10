@@ -29,19 +29,36 @@ A single-user application to track updates from websites, blogs, RSS feeds, and 
 
 1. Clone the repository and navigate to the project directory
 
-2. Copy the environment file:
+2. Start all services:
    ```bash
-   cp .env.example .env
+   docker compose up -d
    ```
 
-3. Start all services:
+   Migrations run automatically on startup, and sample data is seeded for new databases.
+
+3. Open http://localhost:8000 in your browser
+
+4. View logs:
    ```bash
-   docker-compose up -d
+   docker compose logs -f app
    ```
 
-4. Run database migrations:
-   ```bash
-   docker-compose exec app alembic upgrade head
+### Windows Setup
+
+1. Install [Docker Desktop for Windows](https://docs.docker.com/desktop/install/windows-install/)
+
+2. Enable WSL 2 backend (recommended for better performance):
+   - Open Docker Desktop Settings → General → "Use the WSL 2 based engine"
+
+3. Clone the repository:
+   ```powershell
+   git clone <repository-url>
+   cd lus-assistant
+   ```
+
+4. Start all services:
+   ```powershell
+   docker compose up -d
    ```
 
 5. Open http://localhost:8000 in your browser

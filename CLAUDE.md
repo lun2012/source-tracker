@@ -6,11 +6,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Docker (Recommended)
 ```bash
-docker-compose up -d                    # Start all services
-docker-compose exec app alembic upgrade head  # Run migrations
-docker-compose logs -f app              # View app logs
-docker-compose logs -f celery-worker    # View worker logs
+docker compose up -d                    # Start all services (migrations run automatically)
+docker compose logs -f app              # View app logs
+docker compose logs -f celery-worker    # View worker logs
+docker compose down -v                  # Stop and remove volumes (fresh start)
 ```
+
+Note: Migrations run automatically on startup via `docker/entrypoint.sh`. Sample data is seeded on first run (controlled by `SEED_DATA=true` in docker-compose.yml).
 
 ### Local Development (macOS)
 ```bash
