@@ -19,8 +19,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     # Create source_type enum
-    source_type_enum = postgresql.ENUM('rss', 'website', 'blog', 'person', name='sourcetype')
-    source_type_enum.create(op.get_bind())
+    source_type_enum = postgresql.ENUM('rss', 'website', 'blog', 'person', name='sourcetype', create_type=False)
+    source_type_enum.create(op.get_bind(), checkfirst=True)
 
     # Create sources table
     op.create_table(
@@ -28,7 +28,7 @@ def upgrade() -> None:
         sa.Column('id', postgresql.UUID(as_uuid=True), primary_key=True),
         sa.Column('name', sa.String(255), nullable=False),
         sa.Column('url', sa.String(2048), nullable=False),
-        sa.Column('source_type', sa.Enum('rss', 'website', 'blog', 'person', name='sourcetype'), nullable=False),
+        sa.Column('source_type', source_type_enum, nullable=False),
         sa.Column('description', sa.Text(), nullable=True),
         sa.Column('is_active', sa.Boolean(), default=True),
         sa.Column('check_interval_hours', sa.Integer(), default=24),

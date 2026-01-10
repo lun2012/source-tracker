@@ -12,8 +12,15 @@ docker-compose logs -f app              # View app logs
 docker-compose logs -f celery-worker    # View worker logs
 ```
 
-### Local Development
+### Local Development (macOS)
 ```bash
+# Prerequisites: Install and start PostgreSQL + Redis
+brew install postgresql@15 redis
+brew services start postgresql@15 redis
+export PATH="/opt/homebrew/opt/postgresql@15/bin:$PATH"
+createdb source_tracker
+
+# Run the app
 uvicorn app.main:app --reload           # Start FastAPI server (port 8000)
 celery -A app.tasks.celery_app worker --loglevel=info  # Start Celery worker
 celery -A app.tasks.celery_app beat --loglevel=info    # Start scheduler
@@ -43,6 +50,8 @@ alembic downgrade -1                    # Rollback one migration
 - **Async DB Sessions**: Use `get_db()` dependency from `app/api/deps.py`. Auto-commits on success, rolls back on exception.
 - **Deduplication**: Updates are deduplicated by SHA-256 hash of `{source_id}:{url}:{title}` stored in `content_hash` column.
 - **Source Types**: Enum in `app/db/models/source.py` - RSS, WEBSITE, BLOG, PERSON. Add new types there and map to fetcher.
+- **Python 3.9 Compatibility**: Use `Optional[X]` from typing instead of `X | None` syntax in function signatures exposed to FastAPI.
+- **SQLAlchemy Enums**: Use `values_callable=lambda x: [e.value for e in x]` to ensure enum values (not names) are stored in PostgreSQL.
 
 ## Adding Features
 

@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
@@ -19,7 +20,7 @@ templates = Jinja2Templates(directory=BASE_DIR / "app" / "templates")
 @router.get("/", response_class=HTMLResponse)
 async def landing_page(
     request: Request,
-    source_id: UUID | None = None,
+    source_id: Optional[UUID] = None,
     db: AsyncSession = Depends(get_db),
 ):
     source_service = SourceService(db)

@@ -1,3 +1,4 @@
+from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
@@ -12,7 +13,7 @@ router = APIRouter(prefix="/api/updates", tags=["updates"])
 
 @router.get("", response_model=list[UpdateResponse])
 async def list_updates(
-    source_id: UUID | None = None,
+    source_id: Optional[UUID] = None,
     unread_only: bool = False,
     limit: int = 50,
     offset: int = 0,
@@ -49,7 +50,7 @@ async def mark_as_read(
 
 @router.patch("/mark-all-read")
 async def mark_all_as_read(
-    source_id: UUID | None = None,
+    source_id: Optional[UUID] = None,
     db: AsyncSession = Depends(get_db),
 ):
     service = UpdateService(db)

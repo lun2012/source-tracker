@@ -29,7 +29,8 @@ class Source(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     url: Mapped[str] = mapped_column(String(2048), nullable=False)
     source_type: Mapped[SourceType] = mapped_column(
-        Enum(SourceType), nullable=False
+        Enum(SourceType, values_callable=lambda x: [e.value for e in x], name='sourcetype'),
+        nullable=False
     )
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
